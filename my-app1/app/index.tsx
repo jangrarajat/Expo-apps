@@ -1,11 +1,40 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import ShopingList from "../components/ShopingList";
 // 1. LinearGradient import karein
 import { LinearGradient } from "expo-linear-gradient";
+import { useState } from "react";
+
+type ShopingLIstItemType = {
+   id: string;
+   name: string;
+}
+
+const initialList: ShopingLIstItemType[] = [
+   { id: "1", name: "rajat" },
+   { id: "2", name: "mahi" },
+]
+
+
 
 export default function Index() {
+   const [shopingList, setShopingList] = useState<ShopingLIstItemType[]>(initialList)
+   const [value, setVlaue] = useState("")
+
+   const addNewProduct = () => {
+      if (value) {
+         let newList = [...shopingList, { id: new Date().toTimeString(), name: value }]
+         setShopingList(newList)
+         setVlaue("")
+      }
+   }
+
+   const deleteProduct = (id:string) => {
+      let newList = shopingList.filter((item)=> item.id !== id)
+      setShopingList(newList)
+   }
+
    return (
       // 2. Main container ko LinearGradient me wrap kiya
       <LinearGradient
@@ -77,22 +106,50 @@ export default function Index() {
                Go to Idea
             </Link>
          </View>
-         <TextInput style={{
-            borderColor: "white",
-            marginTop: 10,
-            height: 40,
-            margin: "auto",
-            width: "90%",
-            paddingHorizontal: 20,
-            backgroundColor: "white",
-            borderRadius:5 ,
-            marginBottom:10
+         <View
+            style={{
+               margin: "auto",
+               width: "90%",
+               backgroundColor: "white",
+               borderRadius: 5,
+               marginBottom: 10,
+               borderWidth: 2,
+               borderColor: "gray",
+               flexDirection: "row",
+               alignItems: "center",
+               gap: 5,
+
+            }}
+         >
+            <TextInput
+               value={value}
+               onChangeText={setVlaue}
+               placeholder="Typing......."
+               onSubmitEditing={addNewProduct}
+               returnKeyType="done"
+               style={{
+                  borderColor: "white",
+                  marginTop: 10,
+                  color: "gray",
+                  height: 20,
+                  paddingLeft: 10,
+                  width: "90%",
+                  fontSize: 20,
+                  borderRadius: 5,
+                  marginBottom: 10
 
 
-         }} />
-         <View >
+               }} />
+            {value !== "" && (
+
+               <AntDesign
+                  style={{ color: "gray" }}
+                  onPress={() => setVlaue("")}
+                  name="close-circle" size={25} />
+            )}
          </View>
          {/* Main Content Area */}
+
          <ScrollView
             contentContainerStyle={{
                flexGrow: 1,
@@ -103,16 +160,20 @@ export default function Index() {
             style={{ width: "100%" }}
             showsVerticalScrollIndicator={false}
          >
-            <ShopingList
-               title="Coffee"
-               count={2}
-               icon={<Ionicons name="cafe" size={24} color="#D97706" />}
-            />
-            <ShopingList
-               title="Burger"
-               count={1}
-               icon={<MaterialCommunityIcons name="hamburger" size={24} color="#EA580C" />}
-            />
+            {
+               shopingList.map((list, i) => (
+
+                  <ShopingList
+                     key={list.id}
+                     title={list.name}
+                     id={list.id}
+                     deleteProduct={()=>deleteProduct(list.id)}
+                     count={2}
+                     icon={<Ionicons name="cafe" size={24} color="#D97706" />}
+                  />
+               ))
+            }
+
          </ScrollView>
       </LinearGradient>
    );
